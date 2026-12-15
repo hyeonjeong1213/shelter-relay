@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>포근릴레이 (Pogeun Relay) | 유기동물 입양·임시보호 매칭</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐾</text></svg>" />
+  <!-- 둥글고 따뜻한 Google Fonts & Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- 상단 네비게이션 -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo" id="logoBtn">
+        <span class="logo-badge">🐾</span>
+        <span>포근릴레이</span>
+      </a>
+      <div class="nav-actions">
+        <button id="openEnvModalBtn" class="btn btn-outline hidden">🏡 내 양육환경</button>
+        <button id="myRelayTabBtn" class="btn btn-outline hidden">💛 내 관심 릴레이</button>
+        <span id="userGreeting" class="user-greeting hidden"></span>
+        <button id="openAuthModalBtn" class="btn btn-primary">로그인 / 회원가입</button>
+        <button id="logoutBtn" class="btn btn-secondary hidden">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 따뜻한 베이지 히어로 배너 -->
+  <section class="hero">
+    <div class="container hero-box">
+      <div class="hero-text">
+        <span class="hero-pill">🐶🐱 국가동물보호정보시스템 실시간 연동</span>
+        <h1>작은 발걸음이 모여<br/>포근한 평생 가족이 됩니다</h1>
+        <p>공고가 끝나기 전, 나와 찰떡궁합인 아이를 찾고 임시보호·입양 릴레이에 함께해 주세요.</p>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-card urgent">
+          <span class="stat-emoji">🚨</span>
+          <div>
+            <span class="stat-label">3일 이내 마감 임박</span>
+            <strong id="urgentCount">0마리</strong>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-emoji">🧸</span>
+          <div>
+            <span class="stat-label">기다리는 친구들</span>
+            <strong id="totalCount">0마리</strong>
+          </div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-emoji">💌</span>
+          <div>
+            <span class="stat-label">따뜻한 릴레이 참여</span>
+            <strong id="relayTotalCount">0건</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 필터 & 검색 컨트롤 -->
+  <main class="container">
+    <section class="filter-bar">
+      <div class="filter-group">
+        <label for="upkindFilter">🐾 어떤 친구를 찾나요?</label>
+        <select id="upkindFilter">
+          <option value="">전체 친구들</option>
+          <option value="417000">🐶 강아지</option>
+          <option value="422400">🐱 고양이</option>
+          <option value="429900">🐰 기타 동물</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="sortFilter">✨ 정렬 순서</label>
+        <select id="sortFilter">
+          <option value="urgent">⏰ 공고 마감 임박순 (D-Day)</option>
+          <option value="match">💘 내 환경과 궁합 높은순</option>
+          <option value="recent">🆕 최근 구조된 순</option>
+          <option value="popular">💛 응원·관심 많은순</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="regionInput">📍 지역 / 보호소 찾기</label>
+        <input type="text" id="regionInput" placeholder="예: 서울, 경기, 양주시" />
+      </div>
+      <button id="searchBtn" class="btn btn-primary search-btn">친구들 만나기</button>
+    </section>
+
+    <!-- 내 관심 릴레이 전용 뷰 -->
+    <section id="myRelaySection" class="my-relay-section hidden">
+      <div class="section-header">
+        <h2>💛 내가 마음을 나눈 친구들</h2>
+        <button id="backToAllBtn" class="btn btn-outline">← 전체 친구들 보기</button>
+      </div>
+      <div id="myRelayList" class="card-grid"></div>
+    </section>
+
+    <!-- 메인 동물 카드 그리드 -->
+    <section id="allAnimalsSection">
+      <div id="loadingIndicator" class="loading">포근한 친구들의 소식을 불러오고 있어요... 🐾</div>
+      <div id="animalGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <!-- 로그인 / 회원가입 모달 -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="authModal"></div>
+    <div class="modal-content auth-box">
+      <button class="modal-close" data-close="authModal">&times;</button>
+      <div class="modal-top-icon">🐾</div>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active">로그인</button>
+        <button id="tabSignup" class="auth-tab">회원가입</button>
+      </div>
+
+      <!-- 로그인 폼 -->
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="loginEmail">이메일 ID</label>
+          <input type="email" id="loginEmail" required placeholder="hello@pogeun.kr" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">비밀번호</label>
+          <input type="password" id="loginPassword" required placeholder="6자 이상 입력" />
+        </div>
+        <p id="loginError" class="error-msg"></p>
+        <button type="submit" class="btn btn-primary full-width">들어가기</button>
+      </form>
+
+      <!-- 회원가입 폼 -->
+      <form id="signupForm" class="auth-form hidden">
+        <div class="form-group">
+          <label for="signupName">이름 (닉네임)</label>
+          <input type="text" id="signupName" required minlength="2" maxlength="20" placeholder="예: 포근한집사" />
+        </div>
+        <div class="form-group">
+          <label for="signupEmail">이메일 ID</label>
+          <input type="email" id="signupEmail" required placeholder="hello@pogeun.kr" />
+        </div>
+        <div class="form-group">
+          <label for="signupPassword">비밀번호 (6자 이상)</label>
+          <input type="password" id="signupPassword" required minlength="6" placeholder="비밀번호 입력" />
+        </div>
+        <p id="signupError" class="error-msg"></p>
+        <button type="submit" class="btn btn-primary full-width">가족 릴레이 시작하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 양육환경 & 궁합 설문 모달 -->
+  <div id="envModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="envModal"></div>
+    <div class="modal-content auth-box">
+      <button class="modal-close" data-close="envModal">&times;</button>
+      <div class="modal-top-icon">🏡</div>
+      <h2 class="modal-title">나의 양육환경 알려주기</h2>
+      <p class="modal-desc">
+        생활 패턴을 알려주시면 가장 잘 어울리는 구조 친구와의 궁합 점수를 계산해 드려요!
+      </p>
+
+      <form id="envForm">
+        <div class="form-group">
+          <label for="envHousing">1. 어떤 공간에서 함께하나요?</label>
+          <select id="envHousing">
+            <option value="studio">원룸 / 오피스텔 (아담한 실내 공간)</option>
+            <option value="apt" selected>아파트 / 빌라 (일반 가정집)</option>
+            <option value="house">단독주택 / 마당 보유 (넓은 공간)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="envActivity">2. 하루에 얼마나 함께 산책·놀이할 수 있나요?</label>
+          <select id="envActivity">
+            <option value="low">30분 이하 (조용한 실내 교감 선호)</option>
+            <option value="mid" selected>1시간 내외 (적당한 산책과 놀이)</option>
+            <option value="high">2시간 이상 (에너지 넘치는 야외 활동 가능)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="envExperience">3. 반려동물과 함께해 본 경험이 있나요?</label>
+          <select id="envExperience">
+            <option value="beginner" selected>처음이에요 (순하고 적응이 빠른 친구 희망)</option>
+            <option value="experienced">경험 있어요 (겁이 많거나 돌봄이 필요해도 괜찮아요)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary full-width">💘 궁합 점수 계산하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 동물 상세 & 관심 릴레이 모달 -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-content detail-box">
+      <button class="modal-close" data-close="detailModal">&times;</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
